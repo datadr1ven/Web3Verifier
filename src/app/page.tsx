@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { MessageBubble } from '@/components/MessageBubble';
 import { ChatInput } from '@/components/ChatInput';
 import { LoadingIndicator } from '@/components/LoadingIndicator';
+import { AgentStudioChat } from '@/components/AgentStudioChat';
 import { queryAgentStudio } from '@/lib/agentStudio';
 
 interface Message {
@@ -20,6 +21,7 @@ interface Message {
 }
 
 export default function Home() {
+  const [useRealAgent, setUseRealAgent] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 'welcome',
@@ -81,65 +83,84 @@ export default function Home() {
         transition={{ duration: 0.5 }}
         className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm px-4 sm:px-6 py-4"
       >
-        <div className="flex items-center gap-3">
-          <motion.div
-            className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center"
-            whileHover={{ rotate: 360 }}
-            transition={{ duration: 0.6 }}
-          >
-            <Shield className="w-5 h-5 text-white" />
-          </motion.div>
-          <div>
-            <h1 className="text-lg sm:text-xl font-semibold text-white">Web3 Verifier Agent</h1>
-            <p className="text-xs sm:text-sm text-gray-400">Powered by Algolia Agent Studio</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <motion.div
+              className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center"
+              whileHover={{ rotate: 360 }}
+              transition={{ duration: 0.6 }}
+            >
+              <Shield className="w-5 h-5 text-white" />
+            </motion.div>
+            <div>
+              <h1 className="text-lg sm:text-xl font-semibold text-white">Web3 Verifier Agent</h1>
+              <p className="text-xs sm:text-sm text-gray-400">
+                {useRealAgent ? 'Real Agent Studio' : 'Mock Mode'} • Powered by Algolia
+              </p>
+            </div>
           </div>
+
+          {/* Mode Toggle */}
+          <button
+            onClick={() => setUseRealAgent(!useRealAgent)}
+            className="px-3 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded-full border border-gray-600 transition-colors"
+          >
+            {useRealAgent ? 'Use Mock' : 'Use Real Agent'}
+          </button>
         </div>
       </motion.header>
 
-      {/* Messages */}
-      <motion.div
-        className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-      >
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+      {/* Chat Interface */}
+      {useRealAgent ? (
+        <AgentStudioChat onMessageSent={(message) => console.log('Real agent message:', message)} />
+      ) : (
+        <>
+          {/* Messages */}
+          <motion.div
+            className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
           >
-            <MessageBubble
-              content={message.content}
-              trustScore={message.trustScore}
-              positives={message.positives}
-              redFlags={message.redFlags}
-              sources={message.sources}
-              timestamp={message.timestamp}
-              isUser={message.role === 'user'}
-            />
-          </div>
-        ))}
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <MessageBubble
+                  content={message.content}
+                  trustScore={message.trustScore}
+                  positives={message.positives}
+                  redFlags={message.redFlags}
+                  sources={message.sources}
+                  timestamp={message.timestamp}
+                  isUser={message.role === 'user'}
+                />
+              </div>
+            ))}
 
-        {/* Loading Indicator */}
-        {isLoading && <LoadingIndicator />}
+            {/* Loading Indicator */}
+            {isLoading && <LoadingIndicator />}
 
-        <div ref={messagesEndRef} />
-      </motion.div>
+            <div ref={messagesEndRef} />
+          </motion.div>
 
-      {/* Input */}
-      <ChatInput
-        onSendMessage={(message) => {
-          const userMessage: Message = {
-            id: Date.now().toString(),
-            role: 'user',
-            content: message,
-            timestamp: new Date(),
-          };
-          setMessages(prev => [...prev, userMessage]);
-          handleSendMessage(message);
-        }}
-        disabled={isLoading}
-      />
+          {/* Input */}
+          <ChatInput
+            onSendMessage={(message) => {
+              const userMessage: Message = {
+                id: Date.now().toString(),
+                role: 'user',
+                content: message,
+                timestamp: new Date(),
+              };
+              setMessages(prev => [...prev, userMessage]);
+              handleSendMessage(message);
+            }}
+            disabled={isLoading}
+          />
+        </>
+      )}
     </div>
   );
 }

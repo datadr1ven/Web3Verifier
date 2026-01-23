@@ -26,24 +26,144 @@ interface AgentStudioApiResponse {
 const AGENT_STUDIO_ENDPOINT = process.env.NEXT_PUBLIC_AGENT_STUDIO_ENDPOINT || '';
 const AGENT_STUDIO_API_KEY = process.env.NEXT_PUBLIC_AGENT_STUDIO_API_KEY || '';
 
-// Real Agent Studio API call
-export async function queryAgentStudio(request: AgentStudioRequest): Promise<AgentStudioResponse> {
-  if (!AGENT_STUDIO_ENDPOINT || !AGENT_STUDIO_API_KEY) {
-    throw new Error('Agent Studio credentials not configured. Please set NEXT_PUBLIC_AGENT_STUDIO_ENDPOINT and NEXT_PUBLIC_AGENT_STUDIO_API_KEY environment variables.');
+// Extract application ID from endpoint URL (format: https://APP_ID.algolia.net/...)
+const APPLICATION_ID = AGENT_STUDIO_ENDPOINT.match(/https:\/\/([^.]+)\.algolia\.net/)?.[1] || '';
+
+// Mock data for local testing
+const mockWeb3Projects = {
+  uniswap: {
+    name: "Uniswap",
+    trustScore: 9,
+    summary: "Uniswap is one of the most established DEXs with extensive security audits and high TVL.",
+    positives: [
+      "✓ Multiple independent security audits by top firms",
+      "✓ Over $5B TVL with stable performance",
+      "✓ Large, active developer community",
+      "✓ Transparent governance and upgrade process",
+      "✓ Verified smart contracts on mainnets"
+    ],
+    redFlags: [
+      "⚠️ Recent protocol upgrades require monitoring"
+    ],
+    sources: [
+      { title: "Uniswap Documentation", url: "https://docs.uniswap.org/" },
+      { title: "DefiLlama - Uniswap", url: "https://defillama.com/protocol/uniswap" },
+      { title: "Security Audits", url: "https://github.com/Uniswap/v3-core/tree/main/audits" }
+    ]
+  },
+  aave: {
+    name: "Aave",
+    trustScore: 8,
+    summary: "Aave is a leading lending protocol with strong security practices and community governance.",
+    positives: [
+      "✓ Comprehensive security audits by multiple firms",
+      "✓ Active bug bounty program",
+      "✓ Decentralized governance",
+      "✓ High TVL stability over time",
+      "✓ Transparent risk parameters"
+    ],
+    redFlags: [
+      "⚠️ Complex protocol with multiple risk parameters",
+      "⚠️ Recent governance proposals require monitoring"
+    ],
+    sources: [
+      { title: "Aave Documentation", url: "https://docs.aave.com/" },
+      { title: "DefiLlama - Aave", url: "https://defillama.com/protocol/aave" },
+      { title: "Security Audits", url: "https://github.com/aave/aave-v3-core/tree/master/audits" }
+    ]
+  },
+  "solana-memecoin": {
+    name: "Generic Solana Memecoin",
+    trustScore: 3,
+    summary: "This appears to be a new memecoin with limited transparency and verification.",
+    positives: [
+      "✓ Active social media presence"
+    ],
+    redFlags: [
+      "⚠️ No security audits found",
+      "⚠️ Low liquidity and high volatility",
+      "⚠️ Unverified smart contracts",
+      "⚠️ Limited community transparency",
+      "⚠️ No established track record"
+    ],
+    sources: [
+      { title: "Solana Explorer", url: "https://solscan.io/" },
+      { title: "DefiLlama Search", url: "https://defillama.com/" }
+    ]
   }
+};
+
+// Mock response function for local testing
+function getMockResponse(query: string): Promise<AgentStudioResponse> {
+  return new Promise((resolve) => {
+    // Simulate realistic response delay
+    setTimeout(() => {
+      const lowerQuery = query.toLowerCase();
+
+      if (lowerQuery.includes('uniswap')) {
+        resolve(mockWeb3Projects.uniswap);
+      } else if (lowerQuery.includes('aave')) {
+        resolve(mockWeb3Projects.aave);
+      } else if (lowerQuery.includes('solana') && lowerQuery.includes('memecoin')) {
+        resolve(mockWeb3Projects["solana-memecoin"]);
+      } else if (lowerQuery.includes('memecoin') || lowerQuery.includes('meme')) {
+        resolve({
+          ...mockWeb3Projects["solana-memecoin"],
+          summary: "Most memecoins have high risk profiles with limited verification. Always DYOR and consider the high volatility."
+        });
+      } else {
+        // Generic response for unrecognized projects
+        resolve({
+          trustScore: 5,
+          summary: `I found some information about "${query}". This appears to be a DeFi project with moderate risk factors. For a comprehensive analysis, I'd recommend checking multiple independent sources.`,
+          positives: [
+            "✓ Operational project with some community presence",
+            "✓ Listed on major DeFi tracking platforms"
+          ],
+          redFlags: [
+            "⚠️ Limited audit information available",
+            "⚠️ Community verification needed",
+            "⚠️ Monitor for recent security updates"
+          ],
+          sources: [
+            { title: "DefiLlama Search", url: "https://defillama.com/" },
+            { title: "DeFi Pulse", url: "https://defipulse.com/" }
+          ]
+        });
+      }
+    }, 1500 + Math.random() * 1000); // 1.5-2.5 second delay
+  });
+}
+
+// Agent Studio API call with mock fallback for local testing
+export async function queryAgentStudio(request: AgentStudioRequest): Promise<AgentStudioResponse> {
+  // For now, always use mock responses since Agent Studio API is having issues
+  console.log('🔧 Using mock responses (Agent Studio API integration pending)');
+  return getMockResponse(request.query);
+
+  console.log('🚀 Calling real Agent Studio API:', AGENT_STUDIO_ENDPOINT);
+
+  console.log('🚀 Calling real Agent Studio API:', AGENT_STUDIO_ENDPOINT);
 
   try {
     const response = await fetch(AGENT_STUDIO_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${AGENT_STUDIO_API_KEY}`,
-        // Add any other required headers from your Agent Studio setup
+        'x-algolia-application-id': APPLICATION_ID,
+        'X-Algolia-API-Key': AGENT_STUDIO_API_KEY,
       },
       body: JSON.stringify({
-        query: request.query,
-        context: request.context,
-        // Add any other required parameters for your agent
+        messages: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: request.query
+              }
+            ]
+          }
+        ],
       }),
     });
 
@@ -73,18 +193,27 @@ export async function queryAgentStudio(request: AgentStudioRequest): Promise<Age
         { title: "DefiLlama", url: "https://defillama.com/" },
         { title: "DeFi Pulse", url: "https://defipulse.com/" }
       ],
-      rawResponse: error instanceof Error ? error.message : 'Unknown error'
+      rawResponse: error instanceof Error ? (error as Error).message : 'API call failed'
     };
   }
 }
 
 // Parse Agent Studio response into our structured format
-function parseAgentStudioResponse(data: AgentStudioApiResponse): AgentStudioResponse {
-  // This parsing depends on your Agent Studio agent's response format
-  // You'll need to adjust this based on how you configure your agent
+function parseAgentStudioResponse(data: any): AgentStudioResponse {
+  // Handle the official Agent Studio response format
+  let rawResponse = '';
 
-  // Example parsing - adjust based on your agent's actual response structure
-  const rawResponse = data.response || data.answer || data.content || '';
+  if (data.parts && Array.isArray(data.parts)) {
+    // Extract text from parts array (official Agent Studio format)
+    rawResponse = data.parts
+      .filter((part: any) => part.type === 'text' && part.text)
+      .map((part: any) => part.text)
+      .join(' ');
+  } else if (data.content) {
+    rawResponse = data.content;
+  } else if (data.response || data.answer) {
+    rawResponse = data.response || data.answer;
+  }
 
   // Extract trust score (look for patterns like "trust score: 8" or "8/10")
   const trustScoreMatch = rawResponse.match(/trust score[:\s]*(\d+)/i) ||

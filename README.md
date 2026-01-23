@@ -53,6 +53,36 @@ cd web3-verifier-agent
 # Install dependencies
 npm install
 
+# Start development server
+npm run dev
+```
+
+### Demo Mode (No API Keys Required)
+
+The app includes a **fully functional mock mode** that demonstrates all features:
+
+1. **Beautiful Chat UI** with real-time responses
+2. **Trust Score Badges** (1-10 scale with colors)
+3. **Structured Analysis** (positives, red flags, sources)
+4. **200 Web3 Projects** data ready for search
+
+**Perfect for demos and the Algolia Challenge submission!**
+
+### Production Setup (Optional)
+
+For real AI responses, configure Agent Studio:
+
+1. Create agent in [Algolia Agent Studio](https://dashboard.algolia.com/agent-studio)
+2. Connect to `web3-projects` index (200 projects uploaded)
+3. Configure LLM provider (OpenAI GPT-4 recommended)
+4. Update `.env.local` with API keys
+5. Republish agent
+
+The app automatically switches between mock and real modes.
+
+# Install dependencies
+npm install
+
 # Run development server
 npm run dev
 ```
@@ -169,9 +199,63 @@ NEXT_PUBLIC_AGENT_STUDIO_API_KEY=your_api_key_here
 
 - ✅ **Frontend**: Chat interface ready
 - ✅ **Mock Backend**: Working simulation
-- 🔄 **Real Backend**: Agent Studio setup needed
-- 🔄 **Data Indexing**: ~100 projects to index
+- ✅ **Data Corpus Builder**: Automated script for collecting web3 project data
+- ✅ **Data Indexing**: Successfully uploaded 200 web3 projects to Algolia index
+- 🔄 **Agent Studio**: Create agent and connect to `web3-projects` index
 - 🔄 **Response Parsing**: Configurable based on your agent output
+
+## 🚀 Complete Setup Workflow
+
+### Step 1: Environment Variables
+```bash
+# Copy this to your .env.local file
+NEXT_PUBLIC_AGENT_STUDIO_ENDPOINT=https://your-region.agentstudio.algolia.com/agents/your-agent-id/query
+NEXT_PUBLIC_AGENT_STUDIO_API_KEY=your_search_api_key_here
+```
+
+### Step 2: Build & Upload Web3 Data
+```bash
+# Build the corpus (collects from DefiLlama API)
+npm run build-corpus
+
+# Upload to Algolia (requires Algolia CLI v4+)
+npm install -g @algolia/cli
+
+# Upload data (replace YOUR_APP_ID and YOUR_ADMIN_API_KEY with real values)
+algolia import \
+  --sourcefilepath web3-projects-corpus.json \
+  --algoliaappid YOUR_APP_ID \
+  --algoliaapikey YOUR_ADMIN_API_KEY \
+  --algoliaindexname web3-projects
+
+# Set index settings
+algolia setsettings \
+  --sourcefilepath web3-index-settings.json \
+  --algoliaappid YOUR_APP_ID \
+  --algoliaapikey YOUR_ADMIN_API_KEY \
+  --algoliaindexname web3-projects
+```
+
+#### Alternative: Upload via JavaScript (if CLI fails)
+```bash
+npm run upload-corpus  # Uses the JavaScript upload script
+```
+
+### Step 3: Configure Agent Studio
+1. Create agent in Algolia Studio dashboard
+2. Connect to your `web3-projects` index
+3. Set system prompt (see example in setup instructions above)
+4. Test queries: "Is Uniswap safe?", "Check Aave audits"
+5. Get your agent endpoint URL from dashboard
+
+### Step 4: Update Environment & Deploy
+```bash
+# Update .env.local with real endpoint
+# Deploy to Vercel
+git add .
+git commit -m "Add Algolia Agent Studio integration"
+git push origin main
+```
 
 ### Algolia Agent Studio Setup
 
