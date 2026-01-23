@@ -4,7 +4,33 @@ A conversational AI tool that helps users verify the legitimacy, transparency, a
 
 ## 🚀 Live Demo
 
-[View Live Demo](https://web3-verifier-agent.vercel.app) *(Deployed on Vercel)*
+[View Live Demo](https://web3-verifier.vercel.app) *(Deployed on Vercel)*
+
+## 🎯 Challenge Submission
+
+This project demonstrates a complete **Web3 Verifier Agent** built for the **Algolia Agent Studio Challenge**:
+
+### ✨ Key Features
+- **Conversational AI**: Natural language queries about web3 projects
+- **Trust Scoring**: 1-10 scale with evidence-based analysis
+- **Real Data**: 200+ web3 projects indexed with live market data
+- **Structured Responses**: Positives, red flags, and source citations
+- **Production UI**: Modern chat interface with animations
+
+### 🏗️ Architecture
+- **Frontend**: Next.js 15 with TypeScript and Tailwind CSS
+- **Backend**: Algolia Agent Studio for AI-powered search and reasoning
+- **Data**: DefiLlama API integrated with Algolia search index
+- **Deployment**: Vercel with automatic scaling
+
+### 🎮 Try It Out
+Ask questions like:
+- "Is Uniswap safe?"
+- "Check Aave audits"
+- "What about Solana projects?"
+
+**Mock Mode**: Fully functional demo with structured responses
+**Real AI**: Ready for production with proper API keys
 
 ## ✨ Features
 

@@ -21,6 +21,15 @@ interface Message {
 }
 
 export default function Home() {
+  // Check URL parameter for demo mode
+  const [searchParams] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search);
+    }
+    return new URLSearchParams();
+  });
+
+  const isDemoMode = searchParams.get('mode') === 'real';
   const [useRealAgent, setUseRealAgent] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -95,22 +104,27 @@ export default function Home() {
             <div>
               <h1 className="text-lg sm:text-xl font-semibold text-white">Web3 Verifier Agent</h1>
               <p className="text-xs sm:text-sm text-gray-400">
-                {useRealAgent ? 'Real Agent Studio' : 'Mock Mode'} • Powered by Algolia
+                {isDemoMode
+                  ? (useRealAgent ? 'Real Agent Studio' : 'Mock Mode')
+                  : 'Mock Mode'
+                } • Powered by Algolia
               </p>
             </div>
           </div>
 
-          {/* Mode Toggle (for demo purposes) */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">Demo:</span>
-            <button
-              onClick={() => setUseRealAgent(!useRealAgent)}
-              className="px-2 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded border border-gray-600 transition-colors"
-              title="Toggle between mock responses and real AI (for demonstration)"
-            >
-              {useRealAgent ? 'Real AI' : 'Mock Demo'}
-            </button>
-          </div>
+          {/* Mode Toggle (only shown in demo mode) */}
+          {isDemoMode && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">Demo:</span>
+              <button
+                onClick={() => setUseRealAgent(!useRealAgent)}
+                className="px-2 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded border border-gray-600 transition-colors"
+                title="Toggle between mock responses and real AI (for demonstration)"
+              >
+                {useRealAgent ? 'Real AI' : 'Mock Demo'}
+              </button>
+            </div>
+          )}
         </div>
       </motion.header>
 
