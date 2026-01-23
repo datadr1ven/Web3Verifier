@@ -391,4 +391,16 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
+---
+
+## 🏆 Challenge Submission Notes
+
+**Mock Mode Demo**: The default experience showcases a fully functional Web3 verifier with structured responses, trust scoring, and evidence-based analysis.
+
+**Real Agent Access**: Add `?mode=real` to the demo URL to access the Agent Studio toggle for technical evaluation.
+
+**Production Setup**: Follow the setup instructions to configure real Agent Studio integration with API keys.
+
+---
+
 **Built with ❤️ for the Algolia Agent Studio Challenge**
