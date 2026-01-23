@@ -100,13 +100,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Mode Toggle */}
-          <button
-            onClick={() => setUseRealAgent(!useRealAgent)}
-            className="px-3 py-1 text-xs bg-gray-800 hover:bg-gray-700 rounded-full border border-gray-600 transition-colors"
-          >
-            {useRealAgent ? 'Use Mock' : 'Use Real Agent'}
-          </button>
+          {/* Mode Toggle (for demo purposes) */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-gray-500">Demo:</span>
+            <button
+              onClick={() => setUseRealAgent(!useRealAgent)}
+              className="px-2 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded border border-gray-600 transition-colors"
+              title="Toggle between mock responses and real AI (for demonstration)"
+            >
+              {useRealAgent ? 'Real AI' : 'Mock Demo'}
+            </button>
+          </div>
         </div>
       </motion.header>
 
